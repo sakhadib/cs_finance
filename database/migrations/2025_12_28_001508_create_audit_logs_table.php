@@ -13,10 +13,18 @@ return new class extends Migration
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
+            // WHO
             $table->foreignId('user_id')->nullable()->constrained()->onDelete('set null');
-            $table->string('action', 100)->nullable();
-            $table->string('entity', 100)->nullable();
+            
+            // WHAT
+            $table->string('action', 50); // created, updated, deleted, posted, approved, etc.
+            $table->string('entity', 100); // Model name (e.g., Transaction, Expense, Event)
             $table->unsignedBigInteger('entity_id')->nullable();
+            $table->json('old_values')->nullable(); // Previous state before change
+            $table->json('new_values')->nullable(); // New state after change
+            $table->text('description')->nullable(); // Human-readable description
+            
+            // WHEN
             $table->timestamps();
 
             // Indexes
