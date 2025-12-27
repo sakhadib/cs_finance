@@ -30,4 +30,38 @@ class Income extends Model
     {
         return $this->belongsTo(Event::class);
     }
+
+    /**
+     * Transaction that recorded this income
+     */
+    public function transaction()
+    {
+        return $this->morphOne(Transaction::class, 'reference');
+    }
+
+    /**
+     * Get the income account based on source
+     */
+    public function getIncomeAccountCode(): string
+    {
+        return match($this->source) {
+            'university' => '4000', // University Grant Income
+            'sponsor' => '4010',    // Sponsorship Income
+            'registration' => '4020', // Event Registration Income
+            default => '4000'
+        };
+    }
+
+    /**
+     * Get formatted source name
+     */
+    public function getSourceNameAttribute(): string
+    {
+        return match($this->source) {
+            'university' => 'University Grant',
+            'sponsor' => 'Sponsorship',
+            'registration' => 'Event Registration',
+            default => ucfirst($this->source)
+        };
+    }
 }

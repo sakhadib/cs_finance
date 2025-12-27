@@ -10,6 +10,8 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CashAdvanceController;
+use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\IncomeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -38,31 +40,31 @@ Route::middleware(['auth'])->group(function () {
     // Treasurer routes (full access)
     Route::middleware(['role:Treasurer'])->prefix('treasurer')->name('treasurer.')->group(function () {
         // Festivals and Events
-        Route::resource('festivals', 'FestivalController');
-        Route::resource('events', 'EventController');
+        Route::resource('festivals', FestivalController::class);
+        Route::resource('events', EventController::class);
         
         // Budgeting
-        Route::resource('budget-items', 'BudgetItemController');
-        Route::resource('budget-services', 'BudgetServiceController');
+        // Route::resource('budget-items', 'BudgetItemController'); // Controller not found
+        // Route::resource('budget-services', 'BudgetServiceController'); // Controller not found
         
         // Accounting
-        Route::resource('transactions', 'TransactionController');
-        Route::resource('accounts', 'AccountController');
+        Route::resource('transactions', TransactionController::class);
+        Route::resource('accounts', AccountController::class);
         
         // Expenses & Receipts
-        Route::resource('expenses', 'ExpenseController');
-        Route::resource('receipts', 'ReceiptController');
+        // Route::resource('expenses', ExpenseController::class); // Not needed - expenses handled via EventController
+        // Route::resource('receipts', 'ReceiptController'); // Controller not found
         
         // Cash Advances
-        Route::resource('cash-advances', 'CashAdvanceController');
-        Route::post('cash-advances/{cashAdvance}/settle', 'CashAdvanceController@settle')->name('cash-advances.settle');
+        Route::resource('cash-advances', CashAdvanceController::class);
+        Route::post('cash-advances/{cashAdvance}/settle', [CashAdvanceController::class, 'settle'])->name('cash-advances.settle');
         
         // Income
-        Route::resource('incomes', 'IncomeController');
+        Route::resource('incomes', IncomeController::class);
         
         // Financial Years
-        Route::resource('financial-years', 'FinancialYearController');
-        Route::post('financial-years/{financialYear}/activate', 'FinancialYearController@activate')->name('financial-years.activate');
+        // Route::resource('financial-years', 'FinancialYearController'); // Controller not found
+        // Route::post('financial-years/{financialYear}/activate', 'FinancialYearController@activate')->name('financial-years.activate'); // Controller not found
     });
     
     // User Management (Treasurer only)
@@ -71,7 +73,9 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('items', ItemController::class)->except(['show', 'create', 'edit']);
         Route::resource('cost-categories', CostCategoryController::class)->except(['show', 'create', 'edit']);
         Route::resource('festivals', FestivalController::class)->except(['create', 'edit']);
-        Route::resource('events', EventController::class)->except(['show', 'create', 'edit']);
+        Route::resource('events', EventController::class)->except(['create', 'edit']);
+        Route::get('/events/{event}/expenses', [EventController::class, 'expenses'])->name('events.expenses');
+        Route::get('/events/{event}/expenses/pdf', [EventController::class, 'expensesPdf'])->name('events.expenses.pdf');
     });
 
     // Chart of Accounts (All roles - read-only)
@@ -99,14 +103,43 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/cash-advances/{cashAdvance}/settle', [CashAdvanceController::class, 'settle'])->name('cash-advances.settle');
         Route::post('/cash-advances/{cashAdvance}/reverse', [CashAdvanceController::class, 'reverse'])->name('cash-advances.reverse');
     });
+
+    // Transaction Ledger (Treasurer only)
+    Route::middleware(['role:Treasurer'])->group(function () {
+        Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+        Route::get('/transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
+    });
+
+    // Income Register (Treasurer only)
+    Route::middleware(['role:Treasurer'])->group(function () {
+        Route::get('/incomes', [IncomeController::class, 'index'])->name('incomes.index');
+        Route::get('/incomes/create', [IncomeController::class, 'create'])->name('incomes.create');
+        Route::post('/incomes', [IncomeController::class, 'store'])->name('incomes.store');
+        Route::get('/incomes/{income}', [IncomeController::class, 'show'])->name('incomes.show');
+        Route::get('/incomes/{income}/invoice', [IncomeController::class, 'generateInvoice'])->name('incomes.invoice');
+        Route::get('/incomes/{income}/correct', [IncomeController::class, 'correct'])->name('incomes.correct');
+        Route::post('/incomes/{income}/correction', [IncomeController::class, 'correction'])->name('incomes.correction');
+        Route::delete('/incomes/{income}', [IncomeController::class, 'destroy'])->name('incomes.destroy');
+    });
+
+    // Expense Register (Treasurer only)
+    Route::middleware(['role:Treasurer'])->group(function () {
+        Route::get('/expenses', [\App\Http\Controllers\ExpenseController::class, 'index'])->name('expenses.index');
+        Route::get('/expenses/create', [\App\Http\Controllers\ExpenseController::class, 'create'])->name('expenses.create');
+        Route::post('/expenses', [\App\Http\Controllers\ExpenseController::class, 'store'])->name('expenses.store');
+        Route::get('/expenses/{expense}', [\App\Http\Controllers\ExpenseController::class, 'show'])->name('expenses.show');
+        Route::get('/expenses/{expense}/correct', [\App\Http\Controllers\ExpenseController::class, 'correct'])->name('expenses.correct');
+        Route::post('/expenses/{expense}/correction', [\App\Http\Controllers\ExpenseController::class, 'correction'])->name('expenses.correction');
+        Route::delete('/expenses/{expense}', [\App\Http\Controllers\ExpenseController::class, 'destroy'])->name('expenses.destroy');
+    });
     
     // Auditor routes (read-only + audit logs)
-    Route::middleware(['role:Auditor'])->prefix('auditor')->name('auditor.')->group(function () {
-        Route::get('/dashboard', 'AuditorController@dashboard')->name('dashboard');
-        Route::get('/transactions', 'AuditorController@transactions')->name('transactions');
-        Route::get('/audit-logs', 'AuditorController@auditLogs')->name('audit-logs');
-        Route::get('/reports', 'AuditorController@reports')->name('reports');
-    });
+    // Route::middleware(['role:Auditor'])->prefix('auditor')->name('auditor.')->group(function () {
+    //     Route::get('/dashboard', 'AuditorController@dashboard')->name('dashboard');
+    //     Route::get('/transactions', 'AuditorController@transactions')->name('transactions');
+    //     Route::get('/audit-logs', 'AuditorController@auditLogs')->name('audit-logs');
+    //     Route::get('/reports', 'AuditorController@reports')->name('reports');
+    // }); // Controller not found
     
     // Viewer routes (read-only access)
     Route::middleware(['role:Viewer,Auditor,Treasurer'])->prefix('view')->name('view.')->group(function () {

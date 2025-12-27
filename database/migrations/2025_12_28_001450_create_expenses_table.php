@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('expenses', function (Blueprint $table) {
             $table->id();
             $table->foreignId('event_id')->constrained()->onDelete('cascade');
-            $table->foreignId('category_id')->constrained('cost_categories')->onDelete('restrict');
+            $table->foreignId('category_id')->nullable()->constrained('cost_categories')->onDelete('restrict');
             $table->decimal('amount', 12, 2);
-            $table->foreignId('receipt_id')->constrained()->onDelete('restrict');
+            $table->foreignId('receipt_id')->nullable()->constrained()->onDelete('restrict');
             $table->string('description', 255)->nullable();
             $table->timestamps();
 

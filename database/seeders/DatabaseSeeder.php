@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             RolesSeeder::class,
             UserSeeder::class,
             ChartOfAccountsSeeder::class,
+            CostCategoriesSeeder::class,
         ]);
 
         $this->command->info('All seeders completed successfully!');

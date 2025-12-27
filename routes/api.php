@@ -17,3 +17,6 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+// Get budget items and services for an event
+Route::get('/events/{event}/budget', [App\Http\Controllers\ExpenseController::class, 'getBudgetData']);

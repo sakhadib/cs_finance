@@ -114,6 +114,9 @@
                                 <a href="{{ route('budget.show', $event) }}" class="text-green-600 hover:text-green-900 mr-3">
                                     Budget
                                 </a>
+                                <a href="{{ route('events.expenses', $event) }}" class="text-blue-600 hover:text-blue-900 mr-3">
+                                    Expenses
+                                </a>
                                 <button 
                                     onclick='openEditModal(@json($event))' 
                                     class="text-indigo-600 hover:text-indigo-900 mr-3"
