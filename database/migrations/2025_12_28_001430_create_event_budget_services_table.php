@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained('cost_categories')->onDelete('cascade');
             $table->string('description', 255)->nullable();
             $table->decimal('estimated_cost', 12, 2);
+            $table->timestamps();
         });
     }
 

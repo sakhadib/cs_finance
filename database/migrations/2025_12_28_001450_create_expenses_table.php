@@ -18,6 +18,7 @@ return new class extends Migration
             $table->decimal('amount', 12, 2);
             $table->foreignId('receipt_id')->constrained()->onDelete('restrict');
             $table->string('description', 255)->nullable();
+            $table->timestamps();
         });
     }
 

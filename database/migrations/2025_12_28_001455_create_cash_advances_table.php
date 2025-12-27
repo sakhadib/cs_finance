@@ -18,6 +18,7 @@ return new class extends Migration
             $table->decimal('amount_given', 12, 2);
             $table->date('given_date');
             $table->boolean('settled')->default(false);
+            $table->timestamps();
         });
     }
 

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->unsignedBigInteger('reference_id')->nullable();
             $table->foreignId('posted_by')->constrained('users')->onDelete('restrict');
             $table->enum('status', ['draft', 'posted'])->default('draft');
-            $table->timestamp('created_at')->useCurrent();
+            $table->timestamps();
         });
     }
 

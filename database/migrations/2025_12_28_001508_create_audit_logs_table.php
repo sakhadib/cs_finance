@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('action', 100)->nullable();
             $table->string('entity', 100)->nullable();
             $table->unsignedBigInteger('entity_id')->nullable();
-            $table->timestamp('created_at')->useCurrent();
+            $table->timestamps();
         });
     }
 

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->date('receipt_date')->nullable();
             $table->decimal('total_amount', 12, 2)->nullable();
             $table->string('file_path', 255)->nullable();
-            $table->timestamp('created_at')->useCurrent();
+            $table->timestamps();
         });
     }
 

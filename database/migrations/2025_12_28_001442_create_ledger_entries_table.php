@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignId('account_id')->constrained()->onDelete('restrict');
             $table->decimal('debit', 12, 2)->default(0.00);
             $table->decimal('credit', 12, 2)->default(0.00);
+            $table->timestamps();
         });
 
         // Add CHECK constraints

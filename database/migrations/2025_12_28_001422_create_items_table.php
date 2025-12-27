@@ -18,6 +18,7 @@ return new class extends Migration
             $table->decimal('estimated_unit_price', 12, 2)->nullable();
             $table->string('preferred_vendor', 150)->nullable();
             $table->foreignId('category_id')->nullable()->constrained('cost_categories')->onDelete('set null');
+            $table->timestamps();
         });
     }
 

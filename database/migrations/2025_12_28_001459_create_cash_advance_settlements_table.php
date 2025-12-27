@@ -17,6 +17,7 @@ return new class extends Migration
             $table->decimal('actual_spent', 12, 2);
             $table->decimal('returned_amount', 12, 2);
             $table->date('settlement_date');
+            $table->timestamps();
         });
     }
 

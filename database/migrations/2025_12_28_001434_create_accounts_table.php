@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('code', 20)->unique();
             $table->string('name', 150);
             $table->enum('type', ['asset', 'liability', 'income', 'expense']);
+            $table->timestamps();
         });
     }
 
