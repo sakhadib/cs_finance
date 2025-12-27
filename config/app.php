@@ -69,7 +69,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => 'Asia/Dhaka',
 
     /*
     |--------------------------------------------------------------------------
@@ -96,6 +96,26 @@ return [
     */
 
     'fallback_locale' => 'en',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Currency Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Configure the currency settings for the application. This includes
+    | the currency code, symbol, and formatting options for displaying
+    | monetary values throughout the application.
+    |
+    */
+
+    'currency' => [
+        'code' => 'BDT',
+        'symbol' => '৳',
+        'symbol_position' => 'before', // 'before' or 'after'
+        'decimal_separator' => '.',
+        'thousand_separator' => ',',
+        'precision' => 2,
+    ],
 
     /*
     |--------------------------------------------------------------------------
