@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
+use App\Models\Account;
 
 class ChartOfAccountsSeeder extends Seeder
 {
@@ -39,10 +39,12 @@ class ChartOfAccountsSeeder extends Seeder
         ];
 
         foreach ($accounts as $account) {
-            DB::table('accounts')->updateOrInsert(
+            Account::updateOrCreate(
                 ['code' => $account['code']],
                 $account
             );
         }
+
+        $this->command->info('Chart of Accounts seeded successfully!');
     }
 }
