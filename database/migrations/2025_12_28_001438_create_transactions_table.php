@@ -13,7 +13,13 @@ return new class extends Migration
     {
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->string('description', 255)->nullable();
+            $table->foreignId('event_id')->nullable()->constrained()->onDelete('set null');
+            $table->string('reference_type', 50)->nullable();
+            $table->unsignedBigInteger('reference_id')->nullable();
+            $table->foreignId('posted_by')->constrained('users')->onDelete('restrict');
+            $table->enum('status', ['draft', 'posted'])->default('draft');
+            $table->timestamp('created_at')->useCurrent();
         });
     }
 

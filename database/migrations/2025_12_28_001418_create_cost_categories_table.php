@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('cost_categories', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->string('name', 100)->unique();
         });
     }
 

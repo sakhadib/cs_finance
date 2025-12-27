@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -13,8 +14,15 @@ return new class extends Migration
     {
         Schema::create('ledger_entries', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('transaction_id')->constrained()->onDelete('cascade');
+            $table->foreignId('account_id')->constrained()->onDelete('restrict');
+            $table->decimal('debit', 12, 2)->default(0.00);
+            $table->decimal('credit', 12, 2)->default(0.00);
         });
+
+        // Add CHECK constraints
+        DB::statement('ALTER TABLE ledger_entries ADD CONSTRAINT check_debit_positive CHECK (debit >= 0)');
+        DB::statement('ALTER TABLE ledger_entries ADD CONSTRAINT check_credit_positive CHECK (credit >= 0)');
     }
 
     /**

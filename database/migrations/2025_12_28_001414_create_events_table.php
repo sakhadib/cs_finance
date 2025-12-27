@@ -13,7 +13,12 @@ return new class extends Migration
     {
         Schema::create('events', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('festival_id')->nullable()->constrained()->onDelete('set null');
+            $table->string('name', 150);
+            $table->enum('event_type', ['festival', 'standalone']);
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
+            $table->enum('status', ['planned', 'approved', 'completed'])->default('planned');
         });
     }
 

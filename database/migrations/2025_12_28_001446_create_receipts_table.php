@@ -13,7 +13,12 @@ return new class extends Migration
     {
         Schema::create('receipts', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->string('receipt_number', 100)->nullable();
+            $table->string('vendor', 150)->nullable();
+            $table->date('receipt_date')->nullable();
+            $table->decimal('total_amount', 12, 2)->nullable();
+            $table->string('file_path', 255)->nullable();
+            $table->timestamp('created_at')->useCurrent();
         });
     }
 

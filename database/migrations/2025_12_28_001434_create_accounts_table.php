@@ -13,7 +13,9 @@ return new class extends Migration
     {
         Schema::create('accounts', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->string('code', 20)->unique();
+            $table->string('name', 150);
+            $table->enum('type', ['asset', 'liability', 'income', 'expense']);
         });
     }
 

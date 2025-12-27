@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::create('incomes', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('event_id')->nullable()->constrained()->onDelete('set null');
+            $table->enum('source', ['university', 'sponsor', 'registration']);
+            $table->decimal('amount', 12, 2);
+            $table->date('received_date');
+            $table->string('description', 255)->nullable();
         });
     }
 

@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::create('cash_advances', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('event_id')->constrained()->onDelete('cascade');
+            $table->string('recipient_name', 150);
+            $table->decimal('amount_given', 12, 2);
+            $table->date('given_date');
+            $table->boolean('settled')->default(false);
         });
     }
 

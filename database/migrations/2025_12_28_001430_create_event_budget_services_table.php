@@ -13,7 +13,10 @@ return new class extends Migration
     {
         Schema::create('event_budget_services', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('event_id')->constrained()->onDelete('cascade');
+            $table->foreignId('category_id')->constrained('cost_categories')->onDelete('cascade');
+            $table->string('description', 255)->nullable();
+            $table->decimal('estimated_cost', 12, 2);
         });
     }
 
