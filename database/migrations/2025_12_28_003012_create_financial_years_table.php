@@ -18,6 +18,10 @@ return new class extends Migration
             $table->date('end_date');
             $table->boolean('is_active')->default(false);
             $table->timestamps();
+
+            // Indexes
+            $table->index('is_active'); // Find active financial year
+            $table->index(['start_date', 'end_date']); // Date range queries
         });
     }
 

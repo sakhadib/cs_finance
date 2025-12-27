@@ -18,6 +18,9 @@ return new class extends Migration
             $table->decimal('returned_amount', 12, 2);
             $table->date('settlement_date');
             $table->timestamps();
+
+            // Indexes
+            $table->index('settlement_date');
         });
     }
 

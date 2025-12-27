@@ -18,6 +18,9 @@ return new class extends Migration
             $table->string('description', 255)->nullable();
             $table->decimal('estimated_cost', 12, 2);
             $table->timestamps();
+
+            // Indexes
+            $table->index(['event_id', 'category_id']); // Composite index for category summaries
         });
     }
 

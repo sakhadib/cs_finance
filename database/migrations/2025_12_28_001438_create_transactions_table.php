@@ -20,6 +20,13 @@ return new class extends Migration
             $table->foreignId('posted_by')->constrained('users')->onDelete('restrict');
             $table->enum('status', ['draft', 'posted'])->default('draft');
             $table->timestamps();
+
+            // Indexes
+            $table->index('status');
+            $table->index('created_at');
+            $table->index(['reference_type', 'reference_id']); // Polymorphic relationship index
+            $table->index(['event_id', 'status']); // Event transactions by status
+            $table->index(['status', 'created_at']); // Recent posted transactions
         });
     }
 

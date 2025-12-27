@@ -18,6 +18,9 @@ return new class extends Migration
             $table->decimal('quantity', 10, 2);
             $table->decimal('estimated_unit_price', 12, 2);
             $table->timestamps();
+
+            // Indexes
+            $table->index(['event_id', 'item_id']); // Composite index for unique lookups
         });
     }
 

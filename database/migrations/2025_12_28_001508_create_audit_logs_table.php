@@ -18,6 +18,12 @@ return new class extends Migration
             $table->string('entity', 100)->nullable();
             $table->unsignedBigInteger('entity_id')->nullable();
             $table->timestamps();
+
+            // Indexes
+            $table->index('action');
+            $table->index(['entity', 'entity_id']); // Find logs for specific entity
+            $table->index('created_at'); // Chronological audit trail
+            $table->index(['user_id', 'created_at']); // User activity timeline
         });
     }
 

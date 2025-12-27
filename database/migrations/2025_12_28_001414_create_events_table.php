@@ -20,6 +20,12 @@ return new class extends Migration
             $table->date('end_date')->nullable();
             $table->enum('status', ['planned', 'approved', 'completed'])->default('planned');
             $table->timestamps();
+
+            // Indexes
+            $table->index('status');
+            $table->index('start_date');
+            $table->index('end_date');
+            $table->index(['status', 'start_date']); // Composite index for common queries
         });
     }
 

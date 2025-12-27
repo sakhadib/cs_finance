@@ -19,6 +19,11 @@ return new class extends Migration
             $table->date('given_date');
             $table->boolean('settled')->default(false);
             $table->timestamps();
+
+            // Indexes
+            $table->index('settled'); // Find unsettled advances
+            $table->index('given_date');
+            $table->index(['event_id', 'settled']); // Unsettled advances by event
         });
     }
 

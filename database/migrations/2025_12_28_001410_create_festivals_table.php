@@ -16,6 +16,9 @@ return new class extends Migration
             $table->string('name', 150);
             $table->integer('year');
             $table->timestamps();
+
+            // Indexes
+            $table->index('year');
         });
     }
 

@@ -19,6 +19,11 @@ return new class extends Migration
             $table->date('received_date');
             $table->string('description', 255)->nullable();
             $table->timestamps();
+
+            // Indexes
+            $table->index('source');
+            $table->index('received_date');
+            $table->index(['event_id', 'source']); // Income by event and source
         });
     }
 

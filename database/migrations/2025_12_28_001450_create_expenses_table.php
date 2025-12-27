@@ -19,6 +19,10 @@ return new class extends Migration
             $table->foreignId('receipt_id')->constrained()->onDelete('restrict');
             $table->string('description', 255)->nullable();
             $table->timestamps();
+
+            // Indexes
+            $table->index(['event_id', 'category_id']); // Event expenses by category
+            $table->index('created_at'); // Expense chronology
         });
     }
 

@@ -19,6 +19,11 @@ return new class extends Migration
             $table->decimal('debit', 12, 2)->default(0.00);
             $table->decimal('credit', 12, 2)->default(0.00);
             $table->timestamps();
+
+            // Indexes - Critical for ledger performance
+            $table->index('account_id'); // Already indexed by foreign key but explicit
+            $table->index('transaction_id');
+            $table->index(['account_id', 'created_at']); // Account balance by date
         });
 
         // Add CHECK constraints

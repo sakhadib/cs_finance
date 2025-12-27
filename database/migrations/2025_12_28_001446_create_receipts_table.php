@@ -19,6 +19,11 @@ return new class extends Migration
             $table->decimal('total_amount', 12, 2)->nullable();
             $table->string('file_path', 255)->nullable();
             $table->timestamps();
+
+            // Indexes
+            $table->index('receipt_number');
+            $table->index('receipt_date');
+            $table->index('vendor');
         });
     }
 

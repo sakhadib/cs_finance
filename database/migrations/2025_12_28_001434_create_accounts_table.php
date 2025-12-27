@@ -17,6 +17,9 @@ return new class extends Migration
             $table->string('name', 150);
             $table->enum('type', ['asset', 'liability', 'income', 'expense']);
             $table->timestamps();
+
+            // Indexes
+            $table->index('type');
         });
     }
 
