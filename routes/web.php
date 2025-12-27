@@ -8,6 +8,8 @@ use App\Http\Controllers\CostCategoryController;
 use App\Http\Controllers\FestivalController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\CashAdvanceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -68,12 +70,35 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('users', UserController::class)->except(['show', 'create', 'edit']);
         Route::resource('items', ItemController::class)->except(['show', 'create', 'edit']);
         Route::resource('cost-categories', CostCategoryController::class)->except(['show', 'create', 'edit']);
-        Route::resource('festivals', FestivalController::class)->except(['show', 'create', 'edit']);
+        Route::resource('festivals', FestivalController::class)->except(['create', 'edit']);
         Route::resource('events', EventController::class)->except(['show', 'create', 'edit']);
     });
 
     // Chart of Accounts (All roles - read-only)
     Route::get('/accounts', [AccountController::class, 'index'])->name('accounts.index');
+
+    // Budget Management (Treasurer only)
+    Route::middleware(['role:Treasurer'])->group(function () {
+        Route::get('/budget', [BudgetController::class, 'index'])->name('budget.index');
+        Route::get('/budget/{event}', [BudgetController::class, 'show'])->name('budget.show');
+        Route::get('/budget/{event}/export-pdf', [BudgetController::class, 'exportPDF'])->name('budget.export');
+        Route::post('/budget/{event}/item', [BudgetController::class, 'storeItem'])->name('budget.item.store');
+        Route::put('/budget/{event}/item/{budgetItem}', [BudgetController::class, 'updateItem'])->name('budget.item.update');
+        Route::delete('/budget/{event}/item/{budgetItem}', [BudgetController::class, 'destroyItem'])->name('budget.item.destroy');
+        Route::post('/budget/{event}/service', [BudgetController::class, 'storeService'])->name('budget.service.store');
+        Route::put('/budget/{event}/service/{budgetService}', [BudgetController::class, 'updateService'])->name('budget.service.update');
+        Route::delete('/budget/{event}/service/{budgetService}', [BudgetController::class, 'destroyService'])->name('budget.service.destroy');
+    });
+
+    // Cash Advance Management (Treasurer only)
+    Route::middleware(['role:Treasurer'])->group(function () {
+        Route::get('/cash-advances', [CashAdvanceController::class, 'index'])->name('cash-advances.index');
+        Route::get('/cash-advances/create', [CashAdvanceController::class, 'create'])->name('cash-advances.create');
+        Route::post('/cash-advances', [CashAdvanceController::class, 'store'])->name('cash-advances.store');
+        Route::get('/cash-advances/{cashAdvance}', [CashAdvanceController::class, 'show'])->name('cash-advances.show');
+        Route::post('/cash-advances/{cashAdvance}/settle', [CashAdvanceController::class, 'settle'])->name('cash-advances.settle');
+        Route::post('/cash-advances/{cashAdvance}/reverse', [CashAdvanceController::class, 'reverse'])->name('cash-advances.reverse');
+    });
     
     // Auditor routes (read-only + audit logs)
     Route::middleware(['role:Auditor'])->prefix('auditor')->name('auditor.')->group(function () {

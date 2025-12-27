@@ -15,8 +15,10 @@ class CashAdvance extends Model
         'event_id',
         'recipient_name',
         'amount_given',
+        'purpose',
         'given_date',
         'settled',
+        'transaction_id',
     ];
 
     protected $casts = [
@@ -31,6 +33,14 @@ class CashAdvance extends Model
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
+    }
+
+    /**
+     * Transaction for this cash advance
+     */
+    public function transaction(): BelongsTo
+    {
+        return $this->belongsTo(Transaction::class);
     }
 
     /**

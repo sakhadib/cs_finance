@@ -111,6 +111,9 @@
                         </td>
                         @if(auth()->user()->role()?->name === 'Treasurer')
                             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <a href="{{ route('budget.show', $event) }}" class="text-green-600 hover:text-green-900 mr-3">
+                                    Budget
+                                </a>
                                 <button 
                                     onclick='openEditModal(@json($event))' 
                                     class="text-indigo-600 hover:text-indigo-900 mr-3"

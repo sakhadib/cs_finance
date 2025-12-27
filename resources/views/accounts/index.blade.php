@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Chart of Accounts')
+@section('page-title', 'Chart of Accounts')
 
 @section('content')
 <div class="max-w-7xl mx-auto">

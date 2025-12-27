@@ -18,6 +18,32 @@ class FestivalController extends Controller
     }
 
     /**
+     * Display the specified festival with its events and budgets
+     */
+    public function show(Festival $festival)
+    {
+        $events = $festival->events()->with('festival')
+            ->orderBy('start_date', 'desc')
+            ->get()
+            ->map(function ($event) {
+                $itemsTotal = \App\Models\EventBudgetItem::where('event_id', $event->id)
+                    ->get()
+                    ->sum(fn($item) => $item->quantity * $item->estimated_unit_price);
+                
+                $servicesTotal = \App\Models\EventBudgetService::where('event_id', $event->id)
+                    ->sum('estimated_cost');
+                
+                $event->itemsTotal = $itemsTotal;
+                $event->servicesTotal = $servicesTotal;
+                $event->grandTotal = $itemsTotal + $servicesTotal;
+                
+                return $event;
+            });
+        
+        return view('festivals.show', compact('festival', 'events'));
+    }
+
+    /**
      * Store a newly created festival
      */
     public function store(Request $request)

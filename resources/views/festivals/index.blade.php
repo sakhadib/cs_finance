@@ -26,31 +26,35 @@
     <!-- Festivals Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         @forelse($festivals as $festival)
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
-            <div class="flex items-start justify-between mb-4">
-                <div class="flex items-center flex-1">
-                    <div class="flex-shrink-0 h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
-                        </svg>
-                    </div>
-                    <div class="ml-4 flex-1 min-w-0">
-                        <h4 class="text-base font-semibold text-gray-900 truncate">{{ $festival->name }}</h4>
-                        <p class="text-sm text-gray-500 mt-1">Year: {{ $festival->year }}</p>
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+            
+            <!-- Clickable Festival Header -->
+            <a href="{{ route('festivals.show', $festival) }}" class="block p-6 hover:bg-gray-50 transition">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center flex-1">
+                        <div class="flex-shrink-0 h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-4 flex-1 min-w-0">
+                            <h4 class="text-base font-semibold text-gray-900 truncate">{{ $festival->name }}</h4>
+                            <p class="text-sm text-gray-500 mt-1">Year: {{ $festival->year }}</p>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Stats -->
-            <div class="flex items-center text-sm text-gray-600 mb-4">
-                <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-                <span>{{ $festival->events_count }} event(s)</span>
-            </div>
+                <!-- Stats -->
+                <div class="flex items-center text-sm text-gray-600">
+                    <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    <span>{{ $festival->events_count }} event(s)</span>
+                </div>
+            </a>
 
             <!-- Actions -->
-            <div class="flex items-center gap-2 pt-4 border-t border-gray-100">
+            <div class="flex items-center gap-2 px-6 pb-6 pt-4 border-t border-gray-100">
                 <button 
                     onclick='openEditModal(@json($festival))' 
                     class="flex-1 inline-flex items-center justify-center px-3 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 rounded-lg hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
