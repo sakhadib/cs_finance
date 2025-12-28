@@ -108,6 +108,7 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Payment</th>
+                            <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Receipt</th>
                             <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Amount</th>
                             <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Variance</th>
                             <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Actions</th>
@@ -153,6 +154,35 @@
                                         </span>
                                     @endif
                                 </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    @if($expense->receipt_id)
+                                        <a href="{{ route('receipts.show', $expense->receipt) }}" 
+                                           class="inline-flex items-center text-green-600 hover:text-green-800"
+                                           title="View Receipt">
+                                            <i class="fas fa-check-circle mr-1"></i>
+                                            <span class="text-xs">{{ $expense->receipt->receipt_number }}</span>
+                                        </a>
+                                        <form action="{{ route('expenses.detach-receipt', $expense) }}" 
+                                              method="POST" 
+                                              class="inline ml-2"
+                                              onsubmit="return confirm('Detach receipt from this expense?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" 
+                                                    class="text-red-500 hover:text-red-700"
+                                                    title="Detach Receipt">
+                                                <i class="fas fa-times-circle"></i>
+                                            </button>
+                                        </form>
+                                    @else
+                                        <a href="{{ route('expenses.select-receipt', $expense) }}" 
+                                           class="inline-flex items-center text-amber-600 hover:text-amber-800"
+                                           title="Attach Receipt">
+                                            <i class="fas fa-exclamation-circle mr-1"></i>
+                                            <span class="text-xs">Not Added</span>
+                                        </a>
+                                    @endif
+                                </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-semibold text-gray-900">
                                     ৳{{ number_format($expense->amount, 2) }}
                                 </td>
@@ -178,7 +208,7 @@
                     </tbody>
                     <tfoot class="bg-gray-50 border-t-2 border-gray-300">
                         <tr>
-                            <td colspan="5" class="px-6 py-4 text-right text-sm font-bold text-gray-900">TOTAL</td>
+                            <td colspan="6" class="px-6 py-4 text-right text-sm font-bold text-gray-900">TOTAL</td>
                             <td class="px-6 py-4 text-right text-sm font-bold text-gray-900">৳{{ number_format($totalExpenses, 2) }}</td>
                             <td class="px-6 py-4 text-right text-sm font-bold {{ $variance > 0 ? 'text-red-600' : ($variance < 0 ? 'text-green-600' : 'text-gray-900') }}">
                                 {{ $variance > 0 ? '+' : '' }}৳{{ number_format($variance, 2) }}

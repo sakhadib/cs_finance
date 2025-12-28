@@ -12,6 +12,7 @@ use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CashAdvanceController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\IncomeController;
+use App\Http\Controllers\DashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -33,9 +34,7 @@ Route::middleware(['auth'])->group(function () {
     
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
     // Treasurer routes (full access)
     Route::middleware(['role:Treasurer'])->prefix('treasurer')->name('treasurer.')->group(function () {
@@ -131,6 +130,21 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/expenses/{expense}/correct', [\App\Http\Controllers\ExpenseController::class, 'correct'])->name('expenses.correct');
         Route::post('/expenses/{expense}/correction', [\App\Http\Controllers\ExpenseController::class, 'correction'])->name('expenses.correction');
         Route::delete('/expenses/{expense}', [\App\Http\Controllers\ExpenseController::class, 'destroy'])->name('expenses.destroy');
+        
+        // Receipt management for expenses
+        Route::get('/expenses/{expense}/select-receipt', [\App\Http\Controllers\ReceiptController::class, 'selectForExpense'])->name('expenses.select-receipt');
+        Route::delete('/expenses/{expense}/detach-receipt', [\App\Http\Controllers\ReceiptController::class, 'detachFromExpense'])->name('expenses.detach-receipt');
+    });
+
+    // Receipt Management (Treasurer only)
+    Route::middleware(['role:Treasurer'])->group(function () {
+        Route::get('/receipts', [\App\Http\Controllers\ReceiptController::class, 'index'])->name('receipts.index');
+        Route::get('/receipts/create', [\App\Http\Controllers\ReceiptController::class, 'create'])->name('receipts.create');
+        Route::post('/receipts', [\App\Http\Controllers\ReceiptController::class, 'store'])->name('receipts.store');
+        Route::get('/receipts/{receipt}', [\App\Http\Controllers\ReceiptController::class, 'show'])->name('receipts.show');
+        Route::delete('/receipts/{receipt}', [\App\Http\Controllers\ReceiptController::class, 'destroy'])->name('receipts.destroy');
+        Route::get('/receipts/search', [\App\Http\Controllers\ReceiptController::class, 'search'])->name('receipts.search');
+        Route::post('/receipts/{receipt}/attach', [\App\Http\Controllers\ReceiptController::class, 'attachToExpense'])->name('receipts.attach');
     });
     
     // Auditor routes (read-only + audit logs)
@@ -142,11 +156,11 @@ Route::middleware(['auth'])->group(function () {
     // }); // Controller not found
     
     // Viewer routes (read-only access)
-    Route::middleware(['role:Viewer,Auditor,Treasurer'])->prefix('view')->name('view.')->group(function () {
-        Route::get('/festivals', 'ViewerController@festivals')->name('festivals');
-        Route::get('/events', 'ViewerController@events')->name('events');
-        Route::get('/budget/{event}', 'ViewerController@budget')->name('budget');
-        Route::get('/expenses/{event}', 'ViewerController@expenses')->name('expenses');
-        Route::get('/accounts', 'ViewerController@accounts')->name('accounts');
-    });
+    // Route::middleware(['role:Viewer,Auditor,Treasurer'])->prefix('view')->name('view.')->group(function () {
+    //     Route::get('/festivals', 'ViewerController@festivals')->name('festivals');
+    //     Route::get('/events', 'ViewerController@events')->name('events');
+    //     Route::get('/budget/{event}', 'ViewerController@budget')->name('budget');
+    //     Route::get('/expenses/{event}', 'ViewerController@expenses')->name('expenses');
+    //     Route::get('/accounts', 'ViewerController@accounts')->name('accounts');
+    // }); // Controller not found
 });

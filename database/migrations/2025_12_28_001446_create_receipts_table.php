@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('receipts', function (Blueprint $table) {
             $table->id();
-            $table->string('receipt_number', 100)->nullable();
+            $table->string('receipt_number', 100)->unique();
             $table->string('vendor', 150)->nullable();
             $table->date('receipt_date')->nullable();
             $table->decimal('total_amount', 12, 2)->nullable();
@@ -21,7 +21,6 @@ return new class extends Migration
             $table->timestamps();
 
             // Indexes
-            $table->index('receipt_number');
             $table->index('receipt_date');
             $table->index('vendor');
         });

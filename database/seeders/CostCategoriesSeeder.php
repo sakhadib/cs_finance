@@ -10,16 +10,28 @@ class CostCategoriesSeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            'General Expense',
-            'Venue & Logistics',
-            'Food & Beverage',
-            'Entertainment & Speakers',
-            'Marketing & Promotion',
-            'Printing & Stationery',
-            'Prizes & Giveaways',
-            'Technology & Equipment',
-            'Staff & Volunteer Costs',
-            'Miscellaneous',
+            'Audio & Electronics',
+            'Awards & Recognition',
+            'Catering & Food Service',
+            'Cleaning & Maintenance',
+            'Clothing & Apparel',
+            'Craft Supplies',
+            'Electronics & Accessories',
+            'Event Decoration',
+            'Furniture & Seating',
+            'Games & Recreation',
+            'Hygiene & Sanitation',
+            'Marketing & Branding',
+            'Outdoor & Camping',
+            'Paint & Art Supplies',
+            'Personal Accessories',
+            'Personal Care',
+            'Photography & Media',
+            'Safety & First Aid',
+            'Sports Equipment',
+            'Stationery & Office',
+            'Tailoring & Textiles',
+            'Travel & Comfort',
         ];
 
         foreach ($categories as $name) {
