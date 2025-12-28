@@ -72,6 +72,7 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('items', ItemController::class)->except(['show', 'create', 'edit']);
         Route::resource('cost-categories', CostCategoryController::class)->except(['show', 'create', 'edit']);
         Route::resource('festivals', FestivalController::class)->except(['create', 'edit']);
+        Route::get('/festivals/{festival}/export-pdf', [FestivalController::class, 'exportPDF'])->name('festivals.export');
         Route::resource('events', EventController::class)->except(['create', 'edit']);
         Route::get('/events/{event}/expenses', [EventController::class, 'expenses'])->name('events.expenses');
         Route::get('/events/{event}/expenses/pdf', [EventController::class, 'expensesPdf'])->name('events.expenses.pdf');

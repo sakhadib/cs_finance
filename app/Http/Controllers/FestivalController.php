@@ -91,4 +91,46 @@ class FestivalController extends Controller
         return redirect()->route('festivals.index')
             ->with('success', 'Festival deleted successfully.');
     }
+
+    /**
+     * Export festival budget summary as PDF
+     */
+    public function exportPDF(Festival $festival)
+    {
+        $events = $festival->events()->with('festival')
+            ->orderBy('start_date', 'asc')
+            ->get()
+            ->map(function ($event) {
+                $itemsTotal = \App\Models\EventBudgetItem::where('event_id', $event->id)
+                    ->get()
+                    ->sum(fn($item) => $item->quantity * $item->estimated_unit_price);
+                
+                $servicesTotal = \App\Models\EventBudgetService::where('event_id', $event->id)
+                    ->sum('estimated_cost');
+                
+                $event->itemsTotal = $itemsTotal;
+                $event->servicesTotal = $servicesTotal;
+                $event->grandTotal = $itemsTotal + $servicesTotal;
+                
+                return $event;
+            });
+
+        $totalItems = $events->sum('itemsTotal');
+        $totalServices = $events->sum('servicesTotal');
+        $grandTotal = $totalItems + $totalServices;
+        $generatedDate = \Carbon\Carbon::now()->format('F d, Y h:i A');
+
+        $pdf = \PDF::loadView('festivals.pdf', compact(
+            'festival',
+            'events',
+            'totalItems',
+            'totalServices',
+            'grandTotal',
+            'generatedDate'
+        ));
+
+        $filename = 'Festival_Budget_' . str_replace(' ', '_', $festival->name) . '_' . $festival->year . '.pdf';
+        
+        return $pdf->download($filename);
+    }
 }

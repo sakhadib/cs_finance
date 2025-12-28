@@ -91,7 +91,9 @@
                 @forelse($receipts as $receipt)
                     <tr class="hover:bg-gray-50">
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="font-medium text-blue-600">{{ $receipt->receipt_number }}</span>
+                            <a href="{{ route('receipts.show', $receipt) }}" class="font-medium text-blue-600 hover:underline">
+                                {{ $receipt->receipt_number }}
+                            </a>
                         </td>
                         <td class="px-6 py-4">
                             {{ $receipt->vendor ?? 'N/A' }}
@@ -100,7 +102,7 @@
                             {{ $receipt->receipt_date ? $receipt->receipt_date->format('M d, Y') : 'N/A' }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            ₹{{ number_format($receipt->total_amount ?? 0, 2) }}
+                            ৳{{ number_format($receipt->total_amount ?? 0, 2) }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             @if($receipt->expenses->count() > 0)

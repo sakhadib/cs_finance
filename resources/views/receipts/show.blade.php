@@ -56,7 +56,7 @@
 
                 <div class="flex justify-between py-2 border-b">
                     <span class="font-medium text-gray-700">Total Amount:</span>
-                    <span class="font-semibold text-green-600">₹{{ number_format($receipt->total_amount ?? 0, 2) }}</span>
+                    <span class="font-semibold text-green-600">৳{{ number_format($receipt->total_amount ?? 0, 2) }}</span>
                 </div>
 
                 <div class="flex justify-between py-2 border-b">
