@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Event;
 use App\Models\EventBudgetItem;
 use App\Models\EventBudgetService;
+use App\Models\EventBudgetIncome;
 use App\Models\Item;
 use App\Models\CostCategory;
 
@@ -42,34 +43,58 @@ class BudgetController extends Controller
      */
     public function show(Event $event)
     {
-        $budgetItems = EventBudgetItem::with(['item.category'])
+        $budgetItems = EventBudgetItem::with(['item.category', 'personMappings.personType'])
             ->where('event_id', $event->id)
             ->get();
             
-        $budgetServices = EventBudgetService::with('category')
+        $budgetServices = EventBudgetService::with(['category', 'personMappings.personType'])
             ->where('event_id', $event->id)
             ->get();
+        
+        $budgetIncomes = $event->budgetIncomes()->orderBy('source')->get();
+        
+        $personTypes = $event->personTypes()->orderBy('sort_order')->get();
         
         $items = Item::with('category')->orderBy('name')->get();
         $categories = CostCategory::orderBy('name')->get();
         
-        // Calculate totals
-        $itemsTotal = $budgetItems->sum(function($budgetItem) {
-            return $budgetItem->quantity * $budgetItem->estimated_unit_price;
+        // Calculate min/max totals
+        $minItemsTotal = $budgetItems->sum(function($budgetItem) {
+            return $budgetItem->min_total;
         });
         
-        $servicesTotal = $budgetServices->sum('estimated_cost');
-        $grandTotal = $itemsTotal + $servicesTotal;
+        $maxItemsTotal = $budgetItems->sum(function($budgetItem) {
+            return $budgetItem->max_total;
+        });
+        
+        $minServicesTotal = $budgetServices->sum(function($budgetService) {
+            return $budgetService->min_cost;
+        });
+        
+        $maxServicesTotal = $budgetServices->sum(function($budgetService) {
+            return $budgetService->max_cost;
+        });
+        
+        $expectedIncomeTotal = $budgetIncomes->sum('expected_amount');
+        
+        $minGrandTotal = $minItemsTotal + $minServicesTotal;
+        $maxGrandTotal = $maxItemsTotal + $maxServicesTotal;
         
         return view('budget.show', compact(
             'event', 
             'budgetItems', 
-            'budgetServices', 
+            'budgetServices',
+            'budgetIncomes',
+            'personTypes',
             'items', 
             'categories',
-            'itemsTotal',
-            'servicesTotal',
-            'grandTotal'
+            'minItemsTotal',
+            'maxItemsTotal',
+            'minServicesTotal',
+            'maxServicesTotal',
+            'expectedIncomeTotal',
+            'minGrandTotal',
+            'maxGrandTotal'
         ));
     }
     
@@ -78,29 +103,52 @@ class BudgetController extends Controller
      */
     public function exportPDF(Event $event)
     {
-        $budgetItems = EventBudgetItem::with(['item.category'])
+        $budgetItems = EventBudgetItem::with(['item.category', 'personMappings.personType'])
             ->where('event_id', $event->id)
             ->get();
             
-        $budgetServices = EventBudgetService::with('category')
+        $budgetServices = EventBudgetService::with(['category', 'personMappings.personType'])
             ->where('event_id', $event->id)
             ->get();
         
-        // Calculate totals
-        $itemsTotal = $budgetItems->sum(function($budgetItem) {
-            return $budgetItem->quantity * $budgetItem->estimated_unit_price;
+        $budgetIncomes = $event->budgetIncomes()->orderBy('source')->get();
+        $personTypes = $event->personTypes()->orderBy('sort_order')->get();
+        
+        // Calculate min/max totals
+        $minItemsTotal = $budgetItems->sum(function($budgetItem) {
+            return $budgetItem->min_total;
         });
         
-        $servicesTotal = $budgetServices->sum('estimated_cost');
-        $grandTotal = $itemsTotal + $servicesTotal;
+        $maxItemsTotal = $budgetItems->sum(function($budgetItem) {
+            return $budgetItem->max_total;
+        });
+        
+        $minServicesTotal = $budgetServices->sum(function($budgetService) {
+            return $budgetService->min_cost;
+        });
+        
+        $maxServicesTotal = $budgetServices->sum(function($budgetService) {
+            return $budgetService->max_cost;
+        });
+        
+        $expectedIncomeTotal = $budgetIncomes->sum('expected_amount');
+        
+        $minGrandTotal = $minItemsTotal + $minServicesTotal;
+        $maxGrandTotal = $maxItemsTotal + $maxServicesTotal;
         
         $data = [
             'event' => $event,
             'budgetItems' => $budgetItems,
             'budgetServices' => $budgetServices,
-            'itemsTotal' => $itemsTotal,
-            'servicesTotal' => $servicesTotal,
-            'grandTotal' => $grandTotal,
+            'budgetIncomes' => $budgetIncomes,
+            'personTypes' => $personTypes,
+            'minItemsTotal' => $minItemsTotal,
+            'maxItemsTotal' => $maxItemsTotal,
+            'minServicesTotal' => $minServicesTotal,
+            'maxServicesTotal' => $maxServicesTotal,
+            'expectedIncomeTotal' => $expectedIncomeTotal,
+            'minGrandTotal' => $minGrandTotal,
+            'maxGrandTotal' => $maxGrandTotal,
             'generatedDate' => now()->format('F d, Y'),
         ];
         
@@ -119,13 +167,29 @@ class BudgetController extends Controller
     {
         $validated = $request->validate([
             'item_id' => ['required', 'exists:items,id'],
-            'quantity' => ['required', 'numeric', 'min:0.01'],
+            'quantity' => ['nullable', 'numeric', 'min:0'],
             'estimated_unit_price' => ['required', 'numeric', 'min:0'],
+            'person_mappings' => ['nullable', 'array'],
+            'person_mappings.*.person_type_id' => ['required', 'exists:event_person_types,id'],
+            'person_mappings.*.quantity_per_person' => ['required', 'numeric', 'min:0.01'],
         ]);
         
-        $validated['event_id'] = $event->id;
-        
-        EventBudgetItem::create($validated);
+        $budgetItem = EventBudgetItem::create([
+            'event_id' => $event->id,
+            'item_id' => $validated['item_id'],
+            'quantity' => $validated['quantity'] ?? 0,
+            'estimated_unit_price' => $validated['estimated_unit_price'],
+        ]);
+
+        // Create person mappings if provided
+        if (!empty($validated['person_mappings'])) {
+            foreach ($validated['person_mappings'] as $mapping) {
+                $budgetItem->personMappings()->create([
+                    'event_person_type_id' => $mapping['person_type_id'],
+                    'quantity_per_person' => $mapping['quantity_per_person'],
+                ]);
+            }
+        }
         
         return redirect()->route('budget.show', $event)
             ->with('success', 'Budget item added successfully.');
@@ -138,11 +202,30 @@ class BudgetController extends Controller
     {
         $validated = $request->validate([
             'item_id' => ['required', 'exists:items,id'],
-            'quantity' => ['required', 'numeric', 'min:0.01'],
+            'quantity' => ['nullable', 'numeric', 'min:0'],
             'estimated_unit_price' => ['required', 'numeric', 'min:0'],
+            'person_mappings' => ['nullable', 'array'],
+            'person_mappings.*.person_type_id' => ['required', 'exists:event_person_types,id'],
+            'person_mappings.*.quantity_per_person' => ['required', 'numeric', 'min:0.01'],
         ]);
         
-        $budgetItem->update($validated);
+        $budgetItem->update([
+            'item_id' => $validated['item_id'],
+            'quantity' => $validated['quantity'] ?? 0,
+            'estimated_unit_price' => $validated['estimated_unit_price'],
+        ]);
+
+        // Delete existing mappings and create new ones
+        $budgetItem->personMappings()->delete();
+        
+        if (!empty($validated['person_mappings'])) {
+            foreach ($validated['person_mappings'] as $mapping) {
+                $budgetItem->personMappings()->create([
+                    'event_person_type_id' => $mapping['person_type_id'],
+                    'quantity_per_person' => $mapping['quantity_per_person'],
+                ]);
+            }
+        }
         
         return redirect()->route('budget.show', $event)
             ->with('success', 'Budget item updated successfully.');
@@ -167,12 +250,28 @@ class BudgetController extends Controller
         $validated = $request->validate([
             'category_id' => ['required', 'exists:cost_categories,id'],
             'description' => ['required', 'string', 'max:255'],
-            'estimated_cost' => ['required', 'numeric', 'min:0'],
+            'estimated_cost' => ['nullable', 'numeric', 'min:0'],
+            'person_mappings' => ['nullable', 'array'],
+            'person_mappings.*.person_type_id' => ['required', 'exists:event_person_types,id'],
+            'person_mappings.*.cost_per_person' => ['required', 'numeric', 'min:0'],
         ]);
         
-        $validated['event_id'] = $event->id;
-        
-        EventBudgetService::create($validated);
+        $budgetService = EventBudgetService::create([
+            'event_id' => $event->id,
+            'category_id' => $validated['category_id'],
+            'description' => $validated['description'],
+            'estimated_cost' => $validated['estimated_cost'] ?? 0,
+        ]);
+
+        // Create person mappings if provided
+        if (!empty($validated['person_mappings'])) {
+            foreach ($validated['person_mappings'] as $mapping) {
+                $budgetService->personMappings()->create([
+                    'event_person_type_id' => $mapping['person_type_id'],
+                    'cost_per_person' => $mapping['cost_per_person'],
+                ]);
+            }
+        }
         
         return redirect()->route('budget.show', $event)
             ->with('success', 'Budget service added successfully.');
@@ -186,10 +285,29 @@ class BudgetController extends Controller
         $validated = $request->validate([
             'category_id' => ['required', 'exists:cost_categories,id'],
             'description' => ['required', 'string', 'max:255'],
-            'estimated_cost' => ['required', 'numeric', 'min:0'],
+            'estimated_cost' => ['nullable', 'numeric', 'min:0'],
+            'person_mappings' => ['nullable', 'array'],
+            'person_mappings.*.person_type_id' => ['required', 'exists:event_person_types,id'],
+            'person_mappings.*.cost_per_person' => ['required', 'numeric', 'min:0'],
         ]);
         
-        $budgetService->update($validated);
+        $budgetService->update([
+            'category_id' => $validated['category_id'],
+            'description' => $validated['description'],
+            'estimated_cost' => $validated['estimated_cost'] ?? 0,
+        ]);
+
+        // Delete existing mappings and create new ones
+        $budgetService->personMappings()->delete();
+        
+        if (!empty($validated['person_mappings'])) {
+            foreach ($validated['person_mappings'] as $mapping) {
+                $budgetService->personMappings()->create([
+                    'event_person_type_id' => $mapping['person_type_id'],
+                    'cost_per_person' => $mapping['cost_per_person'],
+                ]);
+            }
+        }
         
         return redirect()->route('budget.show', $event)
             ->with('success', 'Budget service updated successfully.');
@@ -204,5 +322,53 @@ class BudgetController extends Controller
         
         return redirect()->route('budget.show', $event)
             ->with('success', 'Budget service deleted successfully.');
+    }
+
+    /**
+     * Store a new budget income
+     */
+    public function storeIncome(Request $request, Event $event)
+    {
+        $validated = $request->validate([
+            'source' => ['required', 'in:university,sponsor,registration,other'],
+            'expected_amount' => ['required', 'numeric', 'min:0'],
+            'description' => ['nullable', 'string'],
+        ]);
+        
+        $event->budgetIncomes()->create($validated);
+        
+        return redirect()->route('budget.show', $event)
+            ->with('success', 'Budget income added successfully.');
+    }
+
+    /**
+     * Update a budget income
+     */
+    public function updateIncome(Request $request, Event $event, $budgetIncomeId)
+    {
+        $budgetIncome = $event->budgetIncomes()->findOrFail($budgetIncomeId);
+        
+        $validated = $request->validate([
+            'source' => ['required', 'in:university,sponsor,registration,other'],
+            'expected_amount' => ['required', 'numeric', 'min:0'],
+            'description' => ['nullable', 'string'],
+        ]);
+        
+        $budgetIncome->update($validated);
+        
+        return redirect()->route('budget.show', $event)
+            ->with('success', 'Budget income updated successfully.');
+    }
+
+    /**
+     * Delete a budget income
+     */
+    public function destroyIncome(Event $event, $budgetIncomeId)
+    {
+        $budgetIncome = $event->budgetIncomes()->findOrFail($budgetIncomeId);
+        $budgetIncome->delete();
+        
+        return redirect()->route('budget.show', $event)
+            ->with('success', 'Budget income deleted successfully.');
     }
 }

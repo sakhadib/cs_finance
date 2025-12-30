@@ -13,6 +13,7 @@
             font-size: 11pt;
             color: #000;
             line-height: 1.3;
+            padding-bottom: 40mm;
         }
         
         .header {
@@ -230,6 +231,56 @@
         </table>
     </div>
 
+    <!-- Person Types Section -->
+    @if($personTypes->count() > 0)
+    <div class="section-title">PERSON TYPES</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Person Type</th>
+                <th class="right">Minimum Count</th>
+                <th class="right">Maximum Count</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($personTypes as $personType)
+            <tr>
+                <td class="bold">{{ $personType->name }}</td>
+                <td class="right">{{ number_format($personType->min_count) }}</td>
+                <td class="right">{{ number_format($personType->max_count) }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+    @endif
+
+    <!-- Expected Income Section -->
+    @if($budgetIncomes->count() > 0)
+    <div class="section-title">EXPECTED INCOME</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Source</th>
+                <th>Description</th>
+                <th class="right">Expected Amount (BDT)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($budgetIncomes as $income)
+            <tr>
+                <td class="bold">{{ $income->source_name }}</td>
+                <td>{{ $income->description ?? '-' }}</td>
+                <td class="right bold">{{ number_format($income->expected_amount, 2) }}</td>
+            </tr>
+            @endforeach
+            <tr class="subtotal-row">
+                <td colspan="2" class="right">Expected Income Total:</td>
+                <td class="right">BDT {{ number_format($expectedIncomeTotal, 2) }}</td>
+            </tr>
+        </tbody>
+    </table>
+    @endif
+
     <!-- Budget Items Section -->
     <div class="section-title">BUDGET ITEMS</div>
     
@@ -239,10 +290,10 @@
             <tr>
                 <th>Item</th>
                 <th>Category</th>
-                <th>Unit</th>
-                <th class="right">Quantity</th>
+                <th>Person Mapping</th>
                 <th class="right">Unit Price (BDT)</th>
-                <th class="right">Total (BDT)</th>
+                <th class="right">Min Total (BDT)</th>
+                <th class="right">Max Total (BDT)</th>
             </tr>
         </thead>
         <tbody>
@@ -250,15 +301,24 @@
             <tr>
                 <td class="bold">{{ $item->item->name }}</td>
                 <td>{{ $item->item->category ? $item->item->category->name : '-' }}</td>
-                <td>{{ $item->item->unit ?? '-' }}</td>
-                <td class="right">{{ number_format($item->quantity, 2) }}</td>
+                <td style="font-size: 9pt;">
+                    @if($item->personMappings->count() > 0)
+                        @foreach($item->personMappings as $mapping)
+                            {{ $mapping->personType->name }}: {{ number_format($mapping->quantity_per_person, 2) }}/person<br>
+                        @endforeach
+                    @else
+                        Fixed: {{ number_format($item->quantity, 2) }} units
+                    @endif
+                </td>
                 <td class="right">{{ number_format($item->estimated_unit_price, 2) }}</td>
-                <td class="right bold">{{ number_format($item->quantity * $item->estimated_unit_price, 2) }}</td>
+                <td class="right bold">{{ number_format($item->min_total, 2) }}</td>
+                <td class="right bold">{{ number_format($item->max_total, 2) }}</td>
             </tr>
             @endforeach
             <tr class="subtotal-row">
-                <td colspan="5" class="right">Items Subtotal:</td>
-                <td class="right">BDT {{ number_format($itemsTotal, 2) }}</td>
+                <td colspan="4" class="right">Items Subtotal:</td>
+                <td class="right">BDT {{ number_format($minItemsTotal, 2) }}</td>
+                <td class="right">BDT {{ number_format($maxItemsTotal, 2) }}</td>
             </tr>
         </tbody>
     </table>
@@ -275,7 +335,9 @@
             <tr>
                 <th>Category</th>
                 <th>Description</th>
-                <th class="right">Estimated Cost (BDT)</th>
+                <th>Person Mapping</th>
+                <th class="right">Min Cost (BDT)</th>
+                <th class="right">Max Cost (BDT)</th>
             </tr>
         </thead>
         <tbody>
@@ -283,12 +345,23 @@
             <tr>
                 <td>{{ $service->category->name }}</td>
                 <td>{{ $service->description }}</td>
-                <td class="right bold">{{ number_format($service->estimated_cost, 2) }}</td>
+                <td style="font-size: 9pt;">
+                    @if($service->personMappings->count() > 0)
+                        @foreach($service->personMappings as $mapping)
+                            {{ $mapping->personType->name }}: BDT {{ number_format($mapping->cost_per_person, 2) }}/person<br>
+                        @endforeach
+                    @else
+                        Fixed Cost
+                    @endif
+                </td>
+                <td class="right bold">{{ number_format($service->min_cost, 2) }}</td>
+                <td class="right bold">{{ number_format($service->max_cost, 2) }}</td>
             </tr>
             @endforeach
             <tr class="subtotal-row">
-                <td colspan="2" class="right">Services Subtotal:</td>
-                <td class="right">BDT {{ number_format($servicesTotal, 2) }}</td>
+                <td colspan="3" class="right">Services Subtotal:</td>
+                <td class="right">BDT {{ number_format($minServicesTotal, 2) }}</td>
+                <td class="right">BDT {{ number_format($maxServicesTotal, 2) }}</td>
             </tr>
         </tbody>
     </table>
@@ -299,13 +372,27 @@
     <!-- Summary Box -->
     <div class="summary-box">
         <table>
+            @if($budgetIncomes->count() > 0)
             <tr>
-                <td class="label">Total Items Budget:</td>
-                <td class="value">BDT {{ number_format($itemsTotal, 2) }}</td>
+                <td class="label">Total Expected Income:</td>
+                <td class="value">BDT {{ number_format($expectedIncomeTotal, 2) }}</td>
+            </tr>
+            @endif
+            <tr>
+                <td class="label">Minimum Items Budget:</td>
+                <td class="value">BDT {{ number_format($minItemsTotal, 2) }}</td>
             </tr>
             <tr>
-                <td class="label">Total Services Budget:</td>
-                <td class="value">BDT {{ number_format($servicesTotal, 2) }}</td>
+                <td class="label">Maximum Items Budget:</td>
+                <td class="value">BDT {{ number_format($maxItemsTotal, 2) }}</td>
+            </tr>
+            <tr>
+                <td class="label">Minimum Services Budget:</td>
+                <td class="value">BDT {{ number_format($minServicesTotal, 2) }}</td>
+            </tr>
+            <tr>
+                <td class="label">Maximum Services Budget:</td>
+                <td class="value">BDT {{ number_format($maxServicesTotal, 2) }}</td>
             </tr>
         </table>
     </div>
@@ -314,9 +401,19 @@
     <table class="data-table">
         <tbody>
             <tr class="grand-total-row">
-                <td colspan="2">GRAND TOTAL BUDGET</td>
-                <td class="right">BDT {{ number_format($grandTotal, 2) }}</td>
+                <td>MINIMUM TOTAL BUDGET</td>
+                <td class="right">BDT {{ number_format($minGrandTotal, 2) }}</td>
             </tr>
+            <tr class="grand-total-row">
+                <td>MAXIMUM TOTAL BUDGET</td>
+                <td class="right">BDT {{ number_format($maxGrandTotal, 2) }}</td>
+            </tr>
+            @if($budgetIncomes->count() > 0)
+            <tr class="grand-total-row" style="background-color: #f0f9ff;">
+                <td>NET POSITION (Max Budget - Expected Income)</td>
+                <td class="right">BDT {{ number_format($maxGrandTotal - $expectedIncomeTotal, 2) }}</td>
+            </tr>
+            @endif
         </tbody>
     </table>
 

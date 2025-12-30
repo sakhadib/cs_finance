@@ -50,6 +50,14 @@ class Event extends Model
     }
 
     /**
+     * Person types for this event
+     */
+    public function personTypes(): HasMany
+    {
+        return $this->hasMany(EventPersonType::class);
+    }
+
+    /**
      * Transactions linked to this event
      */
     public function transactions(): HasMany
@@ -79,5 +87,13 @@ class Event extends Model
     public function incomes(): HasMany
     {
         return $this->hasMany(Income::class);
+    }
+
+    /**
+     * Budget incomes for this event
+     */
+    public function budgetIncomes(): HasMany
+    {
+        return $this->hasMany(EventBudgetIncome::class);
     }
 }

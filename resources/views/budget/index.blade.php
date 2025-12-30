@@ -37,7 +37,13 @@
                             <div class="text-sm font-medium text-gray-900">{{ $event->name }}</div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm text-gray-600">{{ $event->festival->name }}</div>
+                            <div class="text-sm text-gray-600">
+                                @if($event->festival)
+                                    {{ $event->festival->name }}
+                                @else
+                                    <span class="text-gray-400 italic">Standalone</span>
+                                @endif
+                            </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm text-gray-600">{{ \Carbon\Carbon::parse($event->start_date)->format('M d, Y') }}</div>

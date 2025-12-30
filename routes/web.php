@@ -13,6 +13,7 @@ use App\Http\Controllers\CashAdvanceController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PersonTypeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -86,12 +87,26 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/budget', [BudgetController::class, 'index'])->name('budget.index');
         Route::get('/budget/{event}', [BudgetController::class, 'show'])->name('budget.show');
         Route::get('/budget/{event}/export-pdf', [BudgetController::class, 'exportPDF'])->name('budget.export');
+        
+        // Person Types
+        Route::post('/events/{event}/person-types', [PersonTypeController::class, 'store'])->name('person-types.store');
+        Route::put('/events/{event}/person-types/{personType}', [PersonTypeController::class, 'update'])->name('person-types.update');
+        Route::delete('/events/{event}/person-types/{personType}', [PersonTypeController::class, 'destroy'])->name('person-types.destroy');
+        
+        // Budget Items
         Route::post('/budget/{event}/item', [BudgetController::class, 'storeItem'])->name('budget.item.store');
         Route::put('/budget/{event}/item/{budgetItem}', [BudgetController::class, 'updateItem'])->name('budget.item.update');
         Route::delete('/budget/{event}/item/{budgetItem}', [BudgetController::class, 'destroyItem'])->name('budget.item.destroy');
+        
+        // Budget Services
         Route::post('/budget/{event}/service', [BudgetController::class, 'storeService'])->name('budget.service.store');
         Route::put('/budget/{event}/service/{budgetService}', [BudgetController::class, 'updateService'])->name('budget.service.update');
         Route::delete('/budget/{event}/service/{budgetService}', [BudgetController::class, 'destroyService'])->name('budget.service.destroy');
+        
+        // Budget Incomes
+        Route::post('/budget/{event}/income', [BudgetController::class, 'storeIncome'])->name('budget.income.store');
+        Route::put('/budget/{event}/income/{budgetIncome}', [BudgetController::class, 'updateIncome'])->name('budget.income.update');
+        Route::delete('/budget/{event}/income/{budgetIncome}', [BudgetController::class, 'destroyIncome'])->name('budget.income.destroy');
     });
 
     // Cash Advance Management (Treasurer only)
